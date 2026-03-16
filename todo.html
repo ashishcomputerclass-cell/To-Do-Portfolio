@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultra-Portfolio To-Do App</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: #f3f3f3;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .dark {
+            background: #1e1e1e;
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            margin-top: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            z-index: 10;
+            transition: 0.3s;
+        }
+
+        .dark .container {
+            background: rgba(40, 40, 40, 0.95);
+        }
+
+        h2 {
+            color: #e84393;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        textarea,
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border: 2px solid #fd79a8;
+            font-size: 16px;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        textarea:focus,
+        input:focus {
+            border-color: #74b9ff;
+            box-shadow: 0 0 10px rgba(116, 185, 255, 0.5);
+        }
+
+        button {
+            padding: 10px 18px;
+            margin: 5px;
+            border: none;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1);
+            background-size: 300% 300%;
+            color: white;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.5s;
+        }
+
+        button:hover {
+            animation: gradientBG 3s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+
+            100% {
+                background-position: 0% 50%
+            }
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        li {
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            margin: 10px 0;
+            padding: 14px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: grab;
+        }
+
+        li:hover {
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1);
+            color: white;
+        }
+
+        .completed {
+            color: #636e72;
+            text-decoration: line-through;
+        }
+
+        .edited {
+            background: #81ecec !important;
+        }
+
+        .actions button {
+            margin-left: 5px;
+            background: #6c5ce7;
+            border-radius: 6px;
+            padding: 5px 9px;
+            transition: 0.3s;
+        }
+
+        .actions button:hover {
+            background: #a29bfe;
+            color: white;
+        }
+
+        /* Balloon and rose */
+        .balloon,
+        .rose {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        .rose {
+            width: 30px;
+            height: 30px;
+            background: url('https://i.ibb.co/2yKQvNz/rose.png') no-repeat center/cover;
+        }
+
+        @keyframes fall {
+            0% {
+                top: -60px;
+                transform: translateX(0);
+            }
+
+            100% {
+                top: 110%;
+                transform: translateX(50px);
+            }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: hsl(0, 100%, 50%);
+            opacity: 0.9;
+            pointer-events: none;
+            animation: confetti-fall 1s forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(400px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media(max-width:480px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>🌹 Ultra Portfolio To-Do 🌈</h2>
+
+        <button onclick="toggleMode()">🌙 Dark / Light</button>
+
+        <input type="text" id="search" placeholder="Search task..." onkeyup="searchTask()">
+
+        <textarea id="taskInput" placeholder="Write your task..."></textarea>
+
+        <button onclick="addTask()">Add Task</button>
+
+        <ul id="taskList"></ul>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
+    <script>
+        // Balloon rain
+        for (let i = 0; i < 15; i++) {
+            let b = document.createElement("div");
+            b.classList.add("balloon");
+            b.style.left = Math.random() * window.innerWidth + "px";
+            b.style.backgroundColor = `hsl(${Math.random() * 360},80%,60%)`;
+            b.style.animationDuration = (5 + Math.random() * 5) + "s";
+            document.body.appendChild(b);
+        }
+        // Rose rain
+        for (let i = 0; i < 15; i++) {
+            let r = document.createElement("div");
+            r.classList.add("rose");
+            r.style.left = Math.random() * window.innerWidth + "px";
+            r.style.animationDuration = (6 + Math.random() * 6) + "s";
+            document.body.appendChild(r);
+        }
+
+        // Task logic
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() { localStorage.setItem("tasks", JSON.stringify(tasks)); }
+
+        function renderTasks(list = tasks) {
+            let listElement = document.getElementById("taskList");
+            listElement.innerHTML = "";
+            list.forEach(task => {
+                let index = tasks.indexOf(task);
+                let li = document.createElement("li");
+                if (task.completed) li.classList.add("completed");
+                if (task.edited) li.classList.add("edited");
+                li.innerHTML = `<span onclick="toggleComplete(${index})">${task.text}</span>
+<div class="actions">
+<button onclick="editTask(${index})">✏</button>
+<button onclick="deleteTask(${index})">❌</button>
+</div>`;
+                listElement.appendChild(li);
+            });
+            initDrag();
+        }
+
+        function addTask() {
+            let input = document.getElementById("taskInput");
+            let text = input.value.trim();
+            if (text === "") return;
+            tasks.push({ text: text, completed: false, edited: false });
+            input.value = "";
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleComplete(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+            if (tasks[index].completed) launchConfetti();
+        }
+
+        function deleteTask(index) { tasks.splice(index, 1); saveTasks(); renderTasks(); }
+        function editTask(index) { let newText = prompt("Edit task", tasks[index].text); if (newText) { tasks[index].text = newText; tasks[index].edited = true; saveTasks(); renderTasks(); } }
+        function searchTask() { let keyword = document.getElementById("search").value.toLowerCase(); let filtered = tasks.filter(task => task.text.toLowerCase().includes(keyword)); renderTasks(filtered); }
+        function toggleMode() { document.body.classList.toggle("dark"); }
+        renderTasks();
+
+        // Confetti effect
+        function launchConfetti() {
+            for (let i = 0; i < 30; i++) {
+                let c = document.createElement("div");
+                c.className = "confetti";
+                c.style.left = Math.random() * window.innerWidth + "px";
+                c.style.backgroundColor = `hsl(${Math.random() * 360},80%,60%)`;
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 1000);
+            }
+        }
+
+        // Drag & Drop
+        function initDrag() {
+            Sortable.create(document.getElementById('taskList'), {
+                animation: 150,
+                onEnd: function (e) {
+                    let movedItem = tasks.splice(e.oldIndex, 1)[0];
+                    tasks.splice(e.newIndex, 0, movedItem);
+                    saveTasks();
+                    renderTasks();
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>
